@@ -1,5 +1,7 @@
 # EventEase — Campus Event Operations Portal
 
+[![EventEase CI](https://github.com/meetanand007/EventEase/actions/workflows/ci.yml/badge.svg)](https://github.com/meetanand007/EventEase/actions/workflows/ci.yml)
+
 EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL/MariaDB persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.
 
 ## Product capabilities
@@ -128,4 +130,4 @@ Deployment is not considered verified until the CI workflow passes and the hoste
 
 ## Project status
 
-The repository now contains the core Angular management and attendee screens, Spring Boot API layers, persistence model, scheduling and registration services, SQL schema/demo data, Postman collection, test scaffolding, and deployment documentation. The original archive also contains supplemental screenshots, presentation/report files, desktop demo code, and helper scripts that are not all represented in this repository yet. CI and production deployment still need to be run and verified.
+The repository now contains the Angular management and attendee screens, Spring Boot API layers, persistence model, scheduling and registration services, SQL schema and fictional demo datasets, Postman collection, backend regression tests, a Java Swing today-events companion, Windows startup helpers, ER diagram, and deployment documentation. Supplemental UI screenshots and presentation/report deliverables from the original archive are intentionally not included in this source repository. CI is being used to verify the application; production deployment still requires hosted database credentials and live sign-in/booking verification.
