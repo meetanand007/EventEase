@@ -98,7 +98,12 @@ public class RegistrationService {
         // If this registration is (or will become) ACTIVE, ensure capacity holds.
         boolean willBeActive = req.getRegistrationStatus() == null
                 || req.getRegistrationStatus() == Registration.RegistrationStatus.ACTIVE;
-        if (willBeActive && existing.getRegistrationStatus() != Registration.RegistrationStatus.ACTIVE) {
+        boolean movingToDifferentEvent = !java.util.Objects.equals(
+                existing.getEvent().getEventId(), event.getEventId());
+        boolean needsAdditionalSeat = willBeActive
+                && (existing.getRegistrationStatus() != Registration.RegistrationStatus.ACTIVE
+                    || movingToDifferentEvent);
+        if (needsAdditionalSeat) {
             long active = activeCount(event.getEventId());
             if (active >= event.getEventCapacity()) {
                 throw new BusinessRuleException(
