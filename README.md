@@ -132,3 +132,8 @@ Deployment is not considered verified until the CI workflow passes and the hoste
 ## Project status
 
 The repository now contains the Angular management and attendee screens, Spring Boot API layers, persistence model, scheduling and registration services, SQL schema and fictional demo datasets, Postman collection, backend regression tests, a Java Swing today-events companion, Windows startup helpers, ER diagram, and deployment documentation. Supplemental UI screenshots and presentation/report deliverables from the original archive are intentionally not included in this source repository. CI is being used to verify the application; production deployment still requires hosted database credentials and live sign-in/booking verification.
+
+
+## Live smoke checks
+
+The `EventEase live smoke tests` workflow checks the deployed Render service on a six-hour schedule and can also be run manually from GitHub Actions. It verifies the homepage and SPA routes, confirms unauthenticated API access is rejected, checks that invalid credentials are rejected, and verifies that state-changing requests without the portal request header are blocked. These checks do not replace authenticated end-to-end booking tests with real test accounts.

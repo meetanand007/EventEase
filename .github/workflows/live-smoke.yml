@@ -1,0 +1,26 @@
+name: EventEase live smoke tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Optional deployed EventEase URL (defaults to the production Render service)
+        required: false
+        type: string
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  live-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LIVE_BASE_URL: ${{ inputs.base_url || 'https://eventease-o4eo.onrender.com' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run public and authentication smoke checks
+        run: bash scripts/live-smoke.sh
