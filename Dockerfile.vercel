@@ -11,14 +11,20 @@ WORKDIR /app
 COPY backend/pom.xml ./
 COPY backend/src ./src
 COPY --from=frontend /app/dist/event-ops-portal/browser/ ./src/main/resources/static/
-# Maven Central may briefly rate-limit shared CI/build IPs (HTTP 429).
-# Retry transient repository failures rather than failing the whole deployment immediately.
-RUN for attempt in 1 2 3 4 5; do \
-      mvn -B -Dmaven.wagon.http.retryHandler.count=5 -DskipTests package && exit 0; \
-      echo "Maven build attempt ${attempt} failed; retrying after 20 seconds..."; \
-      sleep 20; \
-    done; \
-    echo "Maven build failed after 5 attempts"; exit 1
+# Use Google's Maven Central mirror to avoid repeated HTTP 429 responses
+# from the shared Maven Central egress IP used by hosted Docker builders.
+RUN mkdir -p /root/.m2 && printf '%s\n' \
+    '<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">' \
+    '  <mirrors>' \
+    '    <mirror>' \
+    '      <id>google-maven-central</id>' \
+    '      <name>Google Maven Central mirror</name>' \
+    '      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>' \
+    '      <mirrorOf>central</mirrorOf>' \
+    '    </mirror>' \
+    '  </mirrors>' \
+    '</settings>' > /root/.m2/settings.xml
+RUN mvn -B -DskipTests package
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
