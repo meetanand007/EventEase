@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: eventease
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile.vercel
+    dockerContext: .
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: PORTAL_BIND_ADDRESS
+        value: "0.0.0.0"
+      - key: PORTAL_SECURE_COOKIE
+        value: "true"
+      - key: PORTAL_REQUIRE_CONFIGURED_AUTH
+        value: "true"
+      - key: PORTAL_ORIGINS
+        fromService:
+          type: web
+          name: eventease
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom"
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: PORTAL_USERNAME
+        sync: false
+      - key: PORTAL_PASSWORD
+        sync: false
+      - key: PORTAL_STUDENT_USERNAME
+        sync: false
+      - key: PORTAL_STUDENT_PASSWORD
+        sync: false
