@@ -53,23 +53,23 @@ SPID=$(echo "$SP" | jid speakerId)
 
 echo "================ CREATE Session 1 (valid) ================" | tee -a "$OUT"
 S1=$(api_curl -s -X POST $BASE/sessions -H 'Content-Type: application/json' \
-  -d "{\"eventId\":$EVID,\"venueId\":$VAID,\"speakerId\":$SPID,\"sessionTitle\":\"Keynote: Future of Construction\",\"startDateTime\":\"$EVENT_DATET09:00:00\",\"endDateTime\":\"$EVENT_DATET10:00:00\",\"sessionCapacity\":50}")
+  -d "{\"eventId\":$EVID,\"venueId\":$VAID,\"speakerId\":$SPID,\"sessionTitle\":\"Keynote: Future of Construction\",\"startDateTime\":\"${EVENT_DATE}T09:00:00\",\"endDateTime\":\"${EVENT_DATE}T10:00:00\",\"sessionCapacity\":50}")
 echo "$S1" | tee -a "$OUT"; echo | tee -a "$OUT"
 S1ID=$(echo "$S1" | jid sessionId)
 
 echo "================ CREATE Session OVERLAP VENUE (expect 409) ================" | tee -a "$OUT"
 api_curl -s -o /tmp/r.json -w "HTTP %{http_code}\n" -X POST $BASE/sessions -H 'Content-Type: application/json' \
-  -d "{\"eventId\":$EVID,\"venueId\":$VAID,\"speakerId\":$SPID,\"sessionTitle\":\"Clash Venue\",\"startDateTime\":\"$EVENT_DATET09:30:00\",\"endDateTime\":\"$EVENT_DATET10:30:00\",\"sessionCapacity\":30}" | tee -a "$OUT"
+  -d "{\"eventId\":$EVID,\"venueId\":$VAID,\"speakerId\":$SPID,\"sessionTitle\":\"Clash Venue\",\"startDateTime\":\"${EVENT_DATE}T09:30:00\",\"endDateTime\":\"${EVENT_DATE}T10:30:00\",\"sessionCapacity\":30}" | tee -a "$OUT"
 cat /tmp/r.json | tee -a "$OUT"; echo | tee -a "$OUT"
 
 echo "================ CREATE Session OVERLAP SPEAKER (diff venue, expect 409) ================" | tee -a "$OUT"
 api_curl -s -o /tmp/r.json -w "HTTP %{http_code}\n" -X POST $BASE/sessions -H 'Content-Type: application/json' \
-  -d "{\"eventId\":$EVID,\"venueId\":$VBID,\"speakerId\":$SPID,\"sessionTitle\":\"Clash Speaker\",\"startDateTime\":\"$EVENT_DATET09:30:00\",\"endDateTime\":\"$EVENT_DATET10:30:00\",\"sessionCapacity\":30}" | tee -a "$OUT"
+  -d "{\"eventId\":$EVID,\"venueId\":$VBID,\"speakerId\":$SPID,\"sessionTitle\":\"Clash Speaker\",\"startDateTime\":\"${EVENT_DATE}T09:30:00\",\"endDateTime\":\"${EVENT_DATE}T10:30:00\",\"sessionCapacity\":30}" | tee -a "$OUT"
 cat /tmp/r.json | tee -a "$OUT"; echo | tee -a "$OUT"
 
 echo "================ CREATE Session 2 (valid, venue B) ================" | tee -a "$OUT"
 S2=$(api_curl -s -X POST $BASE/sessions -H 'Content-Type: application/json' \
-  -d "{\"eventId\":$EVID,\"venueId\":$VBID,\"speakerId\":$SPID,\"sessionTitle\":\"Workshop: Safety\",\"startDateTime\":\"$EVENT_DATET10:00:00\",\"endDateTime\":\"$EVENT_DATET11:00:00\",\"sessionCapacity\":40}")
+  -d "{\"eventId\":$EVID,\"venueId\":$VBID,\"speakerId\":$SPID,\"sessionTitle\":\"Workshop: Safety\",\"startDateTime\":\"${EVENT_DATE}T10:00:00\",\"endDateTime\":\"${EVENT_DATE}T11:00:00\",\"sessionCapacity\":40}")
 echo "$S2" | tee -a "$OUT"; echo | tee -a "$OUT"
 
 echo "================ REGISTER attendees (capacity=5) ================" | tee -a "$OUT"
