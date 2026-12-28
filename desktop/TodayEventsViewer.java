@@ -53,8 +53,8 @@ public class TodayEventsViewer {
     private static String json(String text) {
         StringBuilder out = new StringBuilder("\"");
         for (char c : text.toCharArray()) {
-            if (c == '"' || c == '\\\\') out.append('\\\\').append(c);
-            else if (c < 32) out.append(String.format("\\\\u%04x", (int) c));
+            if (c == '"' || c == 92) out.append((char) 92).append(c);
+            else if (c < 32) out.append((char) 92).append('u').append(String.format("%04x", (int) c));
             else out.append(c);
         }
         return out.append('"').toString();
