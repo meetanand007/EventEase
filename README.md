@@ -1,89 +1,131 @@
 # EventEase — Campus Event Operations Portal
 
-EventEase is a full-stack campus event management application for coordinating venues, events, speakers, sessions, and attendee registrations. It is built with an Angular frontend, a Spring Boot REST API, and MySQL/MariaDB persistence.
+EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL/MariaDB persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.
 
-> **Repository migration status:** This repository is being populated from the original EventEase project archive. The application source, database scripts, tests, and supporting documentation will be added in subsequent commits.
+## Product capabilities
 
-## What it does
+### Management workspace
+- Dashboard summaries for events, venues, speakers, sessions, and registrations.
+- Create, search, update, and manage venues, events, speakers, sessions, and attendee registrations.
+- Export filtered registration data as CSV.
+- Enforce scheduling and capacity rules at the service layer.
 
-- Manage venues, events, speakers, sessions, and attendee registrations.
-- Schedule sessions while validating venue and speaker time conflicts.
-- Enforce event date ranges and registration capacity rules.
-- Let attendees view events, register, cancel, and rebook.
-- Provide an administration dashboard and filtered registration exports.
-- Expose REST APIs for the frontend and external API testing.
-
-## Technology
-
-| Layer | Technologies |
-| --- | --- |
-| Frontend | Angular 18, TypeScript, Angular Router, Reactive Forms, HttpClient, Bootstrap 5 |
-| Backend | Java, Spring Boot 2.7, Spring Data JPA, Bean Validation |
-| Database | MySQL 8 / MariaDB 11 |
-| Testing & tooling | Maven, npm, Angular CLI, Postman |
-
-## Planned repository layout
-
-```text
-EventEase/
-├── backend/       # Spring Boot API and business logic
-├── frontend/      # Angular application
-├── db/            # Database initialization, schema, and sample data
-├── docs/          # Architecture, ER diagram, setup and evidence
-├── postman/       # API collection
-├── scripts/       # API verification scripts
-└── README.md
-```
-
-## Core workflows
-
-1. Create venues and speakers.
-2. Create an event with its date range and capacity policy.
-3. Schedule sessions for an event, venue, and speaker.
-4. Register attendees and enforce capacity.
-5. Cancel or rebook registrations.
-6. Review event activity and registration data from the dashboard.
+### Attendee workspace
+- Sign in to an attendee workspace.
+- Browse published upcoming events and today's event feed.
+- View event timetables with venue and speaker details.
+- Register for an event, review personal bookings, cancel, and rebook.
+- Prevent duplicate active bookings and enforce event capacity.
 
 ## Business rules
 
 - A venue cannot host overlapping sessions.
 - A speaker cannot be assigned to overlapping sessions.
-- Sessions must fall within the parent event's date range.
-- Event date changes are rejected if they invalidate existing sessions.
-- Active registrations cannot exceed the event capacity.
-- Cancelled registrations no longer count toward active capacity.
-- Deletion of referenced venues, speakers, or events is guarded.
+- A session must fall within its parent event's date range.
+- Active registrations cannot exceed event capacity; cancelled bookings do not count.
+- Referenced venues, speakers, and events cannot be deleted while dependent records exist.
+- Attendee registrations are scoped to the signed-in attendee identity.
+
+## Technology
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | Angular 18, TypeScript, Angular Router, Reactive Forms, Bootstrap 5 |
+| Backend | Java 11+, Spring Boot 2.7, Spring Data JPA, Bean Validation |
+| Database | MySQL 8 / MariaDB 11 |
+| Testing & tooling | JUnit 5, Mockito, Maven, npm, Angular CLI, Postman |
+| Deployment | Multi-stage Docker build, Vercel container configuration |
+
+## Repository structure
+
+```text
+EventEase/
+├── backend/                 # Spring Boot API, domain model, services and tests
+├── frontend/                # Angular application
+├── db/                      # Database initialization, schema and demo data
+├── docs/                    # Architecture and ER diagram documentation
+├── postman/                 # API collection
+├── scripts/                 # API test and helper scripts
+├── Dockerfile.vercel        # Angular + Spring Boot container build
+├── VERCEL DEPLOYMENT.md     # Hosted deployment guide
+├── BMSCE PORTAL GUIDE.md    # Campus demo guide
+└── README.md
+```
 
 ## Local development
 
-The complete setup instructions will be maintained in the project documentation and the backend/frontend subdirectories as those files are migrated.
+Requirements: Java 11 or later, Maven, Node.js 20+, npm, and MySQL 8 or MariaDB 11.
 
-At a high level, development requires:
-- Java 11 or later and Maven
-- Node.js and npm
-- MySQL 8 or MariaDB 11
+### 1. Create the database
 
-Configure database connection details and application credentials through environment variables or local, untracked configuration. Do not commit real credentials, production secrets, or shared demo passwords.
+On a new development database, run these scripts in order:
+
+1. `db/init.sql`
+2. `db/schema.sql`
+3. `db/sample-data.sql`
+
+The schema script drops and recreates the project's tables. **Do not run it against a database containing records you need to keep.**
+
+Provision a local database user and configure credentials with environment variables or an untracked local properties file. The backend expects the database to exist before startup.
+
+### 2. Start the backend
+
+From `backend/`:
+
+```bash
+mvn spring-boot:run
+```
+
+The API listens on port 8080 by default.
+
+### 3. Start the frontend
+
+From `frontend/`:
+
+```bash
+npm install
+npm start
+```
+
+Open [http://localhost:4200](http://localhost:4200). Keep both servers running while using the application.
+
+For a more detailed walkthrough, see [START HERE.md](START%20HERE.md).
+
+## Authentication and configuration
+
+The local demo configuration is for development only. Configure unique credentials before exposing the application to a network.
+
+| Variable | Purpose |
+| --- | --- |
+| `DB_URL` | JDBC URL for the MySQL-compatible database |
+| `DB_USERNAME`, `DB_PASSWORD` | Database credentials |
+| `PORTAL_USERNAME`, `PORTAL_PASSWORD` | Administrator credentials |
+| `PORTAL_REQUIRE_CONFIGURED_AUTH` | Require non-default configured credentials |
+| `PORTAL_STUDENT_USERNAME`, `PORTAL_STUDENT_PASSWORD` | Optional attendee demo identity |
+| `PORTAL_STUDENT_NAME`, `PORTAL_STUDENT_EMAIL` | Attendee display profile |
+| `PORTAL_SECURE_COOKIE` | Enable secure session cookies behind HTTPS |
+| `PORTAL_ORIGINS` | Comma-separated allowed browser origins |
+
+The backend uses HttpOnly session cookies, server-side session records, role-aware API access, and request-header checks for state-changing requests. This is a student/demo application; use a managed identity provider and conduct a security/privacy review before handling real student records.
 
 ## API overview
 
-The Spring Boot service exposes REST resources for:
-- `/api/venues`
-- `/api/events`
-- `/api/speakers`
-- `/api/sessions`
-- `/api/registrations`
-- `/api/dashboard/summary`
+- `/api/auth` — sign-in, current session, and sign-out
+- `/api/dashboard/summary` — dashboard metrics
+- `/api/events`, `/api/venues`, `/api/speakers`, `/api/sessions` — management resources
+- `/api/registrations` — registration management and CSV export
+- `/api/attendee` — attendee profile, events, timetable, and personal registrations
+- `/api/event-feed/today` and `/api/event-feed/upcoming` — date-based event feeds
 
-Additional endpoints support active-registration counts and registration cancellation.
+## Tests and deployment
 
-## Security notes
+- Backend regression tests: `mvn -f backend/pom.xml test`
+- Frontend production build: `cd frontend && npm install && npm run build`
+- GitHub Actions workflow: `.github/workflows/ci.yml`
+- Container build and hosted configuration: [VERCEL DEPLOYMENT.md](VERCEL%20DEPLOYMENT.md)
 
-- Use unique credentials for hosted environments.
-- Require configured authentication outside local development.
-- Serve hosted deployments over HTTPS and restrict allowed origins.
-- Keep passwords, API keys, database credentials, and other secrets out of version control.
+Deployment is not considered verified until the CI workflow passes and the hosted application is tested against a configured database and credentials.
 
 ## Project status
 
-The original project archive includes the Angular client, Spring Boot backend, SQL scripts, Postman collection, API test script, ER-diagram documentation, and supporting deliverables. These are being transferred into this repository in reviewable steps; deployment readiness will be assessed only after the source has been added and build/test checks have been run.
+The repository now contains the core Angular management and attendee screens, Spring Boot API layers, persistence model, scheduling and registration services, SQL schema/demo data, Postman collection, test scaffolding, and deployment documentation. The original archive also contains supplemental screenshots, presentation/report files, desktop demo code, and helper scripts that are not all represented in this repository yet. CI and production deployment still need to be run and verified.
