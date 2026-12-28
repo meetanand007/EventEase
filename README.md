@@ -4,7 +4,9 @@
 
 EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL-compatible persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.
 
-**Live deployment:** [https://eventease-o4eo.onrender.com](https://eventease-o4eo.onrender.com) (Render Docker service; hosted database configuration is managed separately).
+**Live website:** [https://eventease-o4eo.onrender.com](https://eventease-o4eo.onrender.com) · **Hosting:** Render (Docker) · **Database:** TiDB Cloud.
+
+The latest Render deployment completed successfully and the application starts on the hosted service. CI also passes the frontend build, backend tests, and Docker image build. Full production login, event registration, and booking journeys have not yet been verified end to end; the live app is still undergoing functional QA.
 
 ## Product capabilities
 
@@ -129,7 +131,7 @@ The backend uses HttpOnly session cookies, server-side session records, role-awa
 - Free Render + TiDB deployment: [DEPLOYMENT.md](DEPLOYMENT.md)
 - Alternative Vercel Container Runtime setup: [VERCEL DEPLOYMENT.md](VERCEL%20DEPLOYMENT.md)
 
-The Render deployment is configured and the CI workflow validates frontend/backend builds. Live authentication and attendee booking still require a successful end-to-end check with the deployed credentials.
+The Render deployment is live and the CI workflow validates frontend/backend builds and the Docker image. Public availability and the full authenticated user journeys are separate checks: live authentication, event creation, attendee registration, cancellation, and rebooking still require end-to-end verification.
 
 ## Project status
 
@@ -139,3 +141,7 @@ The repository now contains the Angular management and attendee screens, Spring 
 ## Live smoke checks
 
 The `EventEase live smoke tests` workflow checks the deployed Render service on a six-hour schedule and can also be run manually from GitHub Actions. It verifies the homepage and SPA routes, confirms unauthenticated API access is rejected, checks that invalid credentials are rejected, and verifies that state-changing requests without the portal request header are blocked. These checks do not replace authenticated end-to-end booking tests with real test accounts.
+
+## Related project
+
+- [Opesora — Student Finance Companion](https://github.com/meetanand007/opesora) · [Live website](https://opesora.vercel.app)
