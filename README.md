@@ -2,7 +2,9 @@
 
 [![EventEase CI](https://github.com/meetanand007/EventEase/actions/workflows/ci.yml/badge.svg)](https://github.com/meetanand007/EventEase/actions/workflows/ci.yml)
 
-EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL-compatible persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.\n\n**Live deployment:** [https://eventease-o4eo.onrender.com](https://eventease-o4eo.onrender.com) (Render Docker service; hosted database configuration is managed separately).
+EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL-compatible persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.
+
+**Live deployment:** [https://eventease-o4eo.onrender.com](https://eventease-o4eo.onrender.com) (Render Docker service; hosted database configuration is managed separately).
 
 ## Product capabilities
 
