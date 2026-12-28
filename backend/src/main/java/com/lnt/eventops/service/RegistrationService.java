@@ -66,7 +66,7 @@ public class RegistrationService {
     }
 
     public Registration create(RegistrationRequest req) {
-        Event event = eventRepository.findById(req.getEventId())
+        Event event = eventRepository.findLockedById(req.getEventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id " + req.getEventId()));
 
         // Enforce event capacity policy using ACTIVE registrations.
@@ -92,7 +92,7 @@ public class RegistrationService {
 
     public Registration update(Long id, RegistrationRequest req) {
         Registration existing = findById(id);
-        Event event = eventRepository.findById(req.getEventId())
+        Event event = eventRepository.findLockedById(req.getEventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event not found with id " + req.getEventId()));
 
         // If this registration is (or will become) ACTIVE, ensure capacity holds.

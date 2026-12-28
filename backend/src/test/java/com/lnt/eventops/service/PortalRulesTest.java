@@ -29,13 +29,13 @@ class PortalRulesTest {
  @Test void rejectsReversedTimes(){SessionRequest req=request();req.setEndDateTime(start.minusMinutes(1));assertThrows(BusinessRuleException.class,()->scheduling.create(req));verify(sessions,never()).save(any());}
  @Test void rejectsVenueClash(){SessionRequest req=request();Session clash=new Session();Venue venue=new Venue();venue.setVenueName("Hall");clash.setVenue(venue);clash.setSessionTitle("Existing");when(sessions.findOverlappingForVenue(2L,0L,start,start.plusHours(1))).thenReturn(List.of(clash));assertTrue(assertThrows(BusinessRuleException.class,()->scheduling.create(req)).getMessage().contains("Venue clash"));verify(sessions,never()).save(any());}
  @Test void rejectsSpeakerClash(){SessionRequest req=request();Session clash=new Session();Speaker speaker=new Speaker();speaker.setSpeakerName("Speaker");clash.setSpeaker(speaker);clash.setSessionTitle("Existing");when(sessions.findOverlappingForSpeaker(3L,0L,start,start.plusHours(1))).thenReturn(List.of(clash));assertTrue(assertThrows(BusinessRuleException.class,()->scheduling.create(req)).getMessage().contains("Speaker clash"));verify(sessions,never()).save(any());}
- @Test void rejectsFullEvent(){Event event=new Event();event.setEventId(1L);event.setEventName("Summit");event.setEventCapacity(2);when(events.findById(1L)).thenReturn(Optional.of(event));when(registrations.countByEvent_EventIdAndRegistrationStatus(1L,Registration.RegistrationStatus.ACTIVE)).thenReturn(2L);RegistrationRequest req=new RegistrationRequest();req.setEventId(1L);assertThrows(BusinessRuleException.class,()->new RegistrationService(registrations,events).create(req));verify(registrations,never()).save(any());}
+ @Test void rejectsFullEvent(){Event event=new Event();event.setEventId(1L);event.setEventName("Summit");event.setEventCapacity(2);when(events.findLockedById(1L)).thenReturn(Optional.of(event));when(registrations.countByEvent_EventIdAndRegistrationStatus(1L,Registration.RegistrationStatus.ACTIVE)).thenReturn(2L);RegistrationRequest req=new RegistrationRequest();req.setEventId(1L);assertThrows(BusinessRuleException.class,()->new RegistrationService(registrations,events).create(req));verify(registrations,never()).save(any());}
  @Test void csvEscapesQuotesAndFormulas(){Registration r=new Registration();r.setAttendeeName("=SUM(\"x\")");String csv=new String(new RegistrationCsvService().export(List.of(r)),java.nio.charset.StandardCharsets.UTF_8);assertTrue(csv.contains("\"'=SUM(\"\"x\"\")\""));}
  @Test void rejectsMovingActiveRegistrationIntoFullEvent(){
   Event previous=new Event();previous.setEventId(10L);previous.setEventName("Previous");previous.setEventCapacity(10);
   Event target=new Event();target.setEventId(20L);target.setEventName("Full Summit");target.setEventCapacity(3);
   Registration existing=new Registration();existing.setRegistrationId(7L);existing.setEvent(previous);existing.setRegistrationStatus(Registration.RegistrationStatus.ACTIVE);
-  when(registrations.findById(7L)).thenReturn(Optional.of(existing));when(events.findById(20L)).thenReturn(Optional.of(target));
+  when(registrations.findById(7L)).thenReturn(Optional.of(existing));when(events.findLockedById(20L)).thenReturn(Optional.of(target));
   when(registrations.countByEvent_EventIdAndRegistrationStatus(20L,Registration.RegistrationStatus.ACTIVE)).thenReturn(3L);
   RegistrationRequest req=new RegistrationRequest();req.setEventId(20L);req.setAttendeeName("Attendee");
   assertThrows(BusinessRuleException.class,()->new RegistrationService(registrations,events).update(7L,req));
@@ -44,11 +44,21 @@ class PortalRulesTest {
  @Test void allowsUpdatingActiveRegistrationWithoutChangingItsEventWhenAtCapacity(){
   Event event=new Event();event.setEventId(20L);event.setEventName("Full Summit");event.setEventCapacity(3);
   Registration existing=new Registration();existing.setRegistrationId(7L);existing.setEvent(event);existing.setRegistrationStatus(Registration.RegistrationStatus.ACTIVE);
-  when(registrations.findById(7L)).thenReturn(Optional.of(existing));when(events.findById(20L)).thenReturn(Optional.of(event));
+  when(registrations.findById(7L)).thenReturn(Optional.of(existing));when(events.findLockedById(20L)).thenReturn(Optional.of(event));
   RegistrationRequest req=new RegistrationRequest();req.setEventId(20L);req.setAttendeeName("Attendee");
   when(registrations.save(existing)).thenReturn(existing);
   assertDoesNotThrow(()->new RegistrationService(registrations,events).update(7L,req));
   verify(registrations).save(existing);
+ }
+
+ @Test void preventsReducingEventCapacityBelowActiveRegistrations(){
+  Event existing=new Event();existing.setEventId(20L);existing.setEventCode("SUMMIT");existing.setEventName("Summit");existing.setStartDate(LocalDate.of(2027,1,12));existing.setEndDate(LocalDate.of(2027,1,12));existing.setEventCapacity(10);
+  Event updated=new Event();updated.setEventCode("SUMMIT");updated.setEventName("Summit");updated.setStartDate(existing.getStartDate());updated.setEndDate(existing.getEndDate());updated.setEventCapacity(2);
+  when(events.findLockedById(20L)).thenReturn(Optional.of(existing));
+  when(registrations.countByEvent_EventIdAndRegistrationStatus(20L,Registration.RegistrationStatus.ACTIVE)).thenReturn(3L);
+  EventService service=new EventService(events,sessions,registrations);
+  assertThrows(BusinessRuleException.class,()->service.update(20L,updated));
+  verify(events,never()).save(any());
  }
 
 }

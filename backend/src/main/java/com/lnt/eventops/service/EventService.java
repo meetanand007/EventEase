@@ -58,13 +58,24 @@ public class EventService {
     }
 
     public Event update(Long id, Event updated) {
-        Event existing = findById(id);
+        Event existing = eventRepository.findLockedById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found with id " + id));
         if (!existing.getEventCode().equalsIgnoreCase(updated.getEventCode())
                 && eventRepository.existsByEventCodeIgnoreCaseAndEventIdNot(updated.getEventCode(), id)) {
             throw new BusinessRuleException(
                     "Event code '" + updated.getEventCode() + "' already exists");
         }
         validateDateRange(updated.getStartDate(), updated.getEndDate());
+
+        if (updated.getEventCapacity() == null || updated.getEventCapacity() < 1) {
+            throw new BusinessRuleException("Event capacity must be at least 1");
+        }
+        long activeRegistrations = registrationRepository
+                .countByEvent_EventIdAndRegistrationStatus(id, com.lnt.eventops.entity.Registration.RegistrationStatus.ACTIVE);
+        if (updated.getEventCapacity() < activeRegistrations) {
+            throw new BusinessRuleException("Event capacity cannot be lower than its "
+                    + activeRegistrations + " active registration(s)");
+        }
 
         // If dates change, ensure no existing session falls outside the new range.
         if (datesChanged(existing, updated)) {
