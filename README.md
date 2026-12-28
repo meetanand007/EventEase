@@ -2,7 +2,9 @@
 
 [![EventEase CI](https://github.com/meetanand007/EventEase/actions/workflows/ci.yml/badge.svg)](https://github.com/meetanand007/EventEase/actions/workflows/ci.yml)
 
-EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL/MariaDB persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.
+EventEase is a full-stack campus event management system with an Angular 18 client, Spring Boot REST API, and MySQL-compatible persistence. It provides separate management and attendee workspaces for publishing campus events, coordinating schedules, and handling registrations.
+
+**Live deployment:** [https://eventease-o4eo.onrender.com](https://eventease-o4eo.onrender.com) (Render Docker service; hosted database configuration is managed separately).
 
 ## Product capabilities
 
@@ -36,7 +38,7 @@ EventEase is a full-stack campus event management system with an Angular 18 clie
 | Backend | Java 11+, Spring Boot 2.7, Spring Data JPA, Bean Validation |
 | Database | MySQL 8 / MariaDB 11 |
 | Testing & tooling | JUnit 5, Mockito, Maven, npm, Angular CLI, Postman |
-| Deployment | Multi-stage Docker build, Vercel container configuration |
+| Deployment | Multi-stage Docker build, Render, TiDB Cloud |
 
 ## Repository structure
 
@@ -48,7 +50,7 @@ EventEase/
 ├── docs/                    # Architecture and ER diagram documentation
 ├── postman/                 # API collection
 ├── scripts/                 # API test and helper scripts
-├── Dockerfile.vercel        # Angular + Spring Boot container build
+├── Dockerfile.vercel        # Container build used by the Render Blueprint
 ├── VERCEL DEPLOYMENT.md     # Hosted deployment guide
 ├── BMSCE PORTAL GUIDE.md    # Campus demo guide
 └── README.md
@@ -127,11 +129,11 @@ The backend uses HttpOnly session cookies, server-side session records, role-awa
 - Free Render + TiDB deployment: [DEPLOYMENT.md](DEPLOYMENT.md)
 - Alternative Vercel Container Runtime setup: [VERCEL DEPLOYMENT.md](VERCEL%20DEPLOYMENT.md)
 
-Deployment is not considered verified until the CI workflow passes and the hosted application is tested against a configured database and credentials.
+The Render deployment is configured and the CI workflow validates frontend/backend builds. Live authentication and attendee booking still require a successful end-to-end check with the deployed credentials.
 
 ## Project status
 
-The repository now contains the Angular management and attendee screens, Spring Boot API layers, persistence model, scheduling and registration services, SQL schema and fictional demo datasets, Postman collection, backend regression tests, a Java Swing today-events companion, Windows startup helpers, ER diagram, and deployment documentation. Supplemental UI screenshots and presentation/report deliverables from the original archive are intentionally not included in this source repository. CI is being used to verify the application; production deployment still requires hosted database credentials and live sign-in/booking verification.
+The repository now contains the Angular management and attendee screens, Spring Boot API layers, persistence model, scheduling and registration services, SQL schema and fictional demo datasets, Postman collection, backend regression tests, a Java Swing today-events companion, Windows startup helpers, ER diagram, and deployment documentation. Supplemental UI screenshots and presentation/report deliverables from the original archive are intentionally not included in this source repository. The Render deployment is configured with a hosted database; live sign-in and attendee booking verification remain outstanding.
 
 
 ## Live smoke checks
