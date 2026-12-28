@@ -39,6 +39,6 @@ public class PortalAccessFilter extends OncePerRequestFilter {
     }
     private void reject(HttpServletResponse response, int status, String message) throws IOException {
         response.setStatus(status); response.setContentType("application/json");
-        response.getWriter().write("{\\"message\\":\\"" + message + "\\"}");
+        response.getWriter().write("{\"message\":\"" + message + "\"}");
     }
 }
