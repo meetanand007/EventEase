@@ -11,7 +11,14 @@ WORKDIR /app
 COPY backend/pom.xml ./
 COPY backend/src ./src
 COPY --from=frontend /app/dist/event-ops-portal/browser/ ./src/main/resources/static/
-RUN mvn -B -DskipTests package
+# Maven Central may briefly rate-limit shared CI/build IPs (HTTP 429).
+# Retry transient repository failures rather than failing the whole deployment immediately.
+RUN for attempt in 1 2 3 4 5; do \
+      mvn -B -Dmaven.wagon.http.retryHandler.count=5 -DskipTests package && exit 0; \
+      echo "Maven build attempt ${attempt} failed; retrying after 20 seconds..."; \
+      sleep 20; \
+    done; \
+    echo "Maven build failed after 5 attempts"; exit 1
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
