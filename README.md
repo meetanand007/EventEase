@@ -124,7 +124,8 @@ The backend uses HttpOnly session cookies, server-side session records, role-awa
 - Backend regression tests: `mvn -f backend/pom.xml test`
 - Frontend production build: `cd frontend && npm install && npm run build`
 - GitHub Actions workflow: `.github/workflows/ci.yml`
-- Container build and hosted configuration: [VERCEL DEPLOYMENT.md](VERCEL%20DEPLOYMENT.md)
+- Free Render + TiDB deployment: [DEPLOYMENT.md](DEPLOYMENT.md)
+- Alternative Vercel Container Runtime setup: [VERCEL DEPLOYMENT.md](VERCEL%20DEPLOYMENT.md)
 
 Deployment is not considered verified until the CI workflow passes and the hosted application is tested against a configured database and credentials.
 
