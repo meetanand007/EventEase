@@ -38,3 +38,5 @@ jobs:
         run: mvn -B -f backend/pom.xml test
       - name: Compile Java Swing companion
         run: mkdir -p /tmp/eventease-desktop && javac --release 11 -d /tmp/eventease-desktop desktop/TodayEventsViewer.java
+      - name: Build deployment Docker image
+        run: docker build --file Dockerfile.vercel --tag eventease:ci .
