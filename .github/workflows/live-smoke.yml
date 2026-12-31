@@ -7,8 +7,6 @@ on:
         description: Optional deployed EventEase URL (defaults to the production Render service)
         required: false
         type: string
-  schedule:
-    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
